@@ -49,8 +49,15 @@ jobs:
         working-directory: flyagent
         run: |
           set -euo pipefail
-          go build -tags cli -o "$RUNNER_TEMP/flyagent" ./cmd/flyagent
+          go build -tags cli -ldflags "-s -w -X main.version=${GITHUB_REF_NAME}" -o "$RUNNER_TEMP/flyagent" ./cmd/flyagent
           "$RUNNER_TEMP/flyagent" --help >/dev/null
+          # The same injection the release build uses; a `dev` here would ship a
+          # CLI that cannot tell it is already up to date.
+          if ! "$RUNNER_TEMP/flyagent" --version | grep -q "${GITHUB_REF_NAME}"; then
+            echo "release ldflags did not inject the tag into main.version:" >&2
+            "$RUNNER_TEMP/flyagent" --version >&2
+            exit 1
+          fi
           if "$RUNNER_TEMP/flyagent" serve --help >/dev/null 2>&1; then
             echo "the source checkout has no 'cli' build tag: the binary still contains serve" >&2
             exit 1

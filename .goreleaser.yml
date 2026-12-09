@@ -12,7 +12,12 @@ builds:
     goos: [linux, darwin]
     goarch: [amd64, arm64]
     flags: [-trimpath]
-    ldflags: [-s -w]
+    # Inject the release tag so `flyagent --version` and `flyagent upgrade`
+    # see the real version instead of the local-build default `dev`.
+    ldflags:
+      - -s
+      - -w
+      - -X main.version={{ .Tag }}
 archives:
   - formats: [tar.gz]
     # install.sh downloads exactly this name.

@@ -117,7 +117,14 @@ cp "${tmp}/flyagent" "$staged"
 chmod 0755 "$staged"
 mv -f "$staged" "${DIR}/flyagent"
 
-echo "installed ${DIR}/flyagent (${VERSION})"
+fat_path="${DIR}/fat"
+if [[ -L "$fat_path" || ! -e "$fat_path" ]]; then
+	ln -sfn flyagent "$fat_path"
+	echo "installed ${DIR}/flyagent (${VERSION}) and alias ${fat_path}"
+else
+	echo "installed ${DIR}/flyagent (${VERSION})"
+	echo "note: ${fat_path} already exists and is not a symlink; skipping fat alias" >&2
+fi
 case ":${PATH}:" in
 	*":${DIR}:"*) ;;
 	*) echo "note: ${DIR} is not in PATH; add it with: export PATH=\"${DIR}:\$PATH\"" ;;
